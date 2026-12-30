@@ -6,6 +6,7 @@
 <title>Sinuca entre Amigos</title>
 <style>
 *{box-sizing:border-box}
+html,body{overscroll-behavior:none}
 body{margin:0;font-family:system-ui,sans-serif;background:#0d1116;color:#eef2f5;min-height:100vh}
 main{max-width:640px;margin:0 auto;padding:14px 16px 40px}
 h1{font-size:1.4rem;margin:8px 0 14px}
@@ -33,7 +34,7 @@ label{display:block;margin:10px 0;font-size:.9rem;color:#b8c5d1}
 .theme1{--room:radial-gradient(ellipse at 50% 40%,#2a1a52,#0d0a22 60%,#04040c),#04040c;--floor:repeating-linear-gradient(0deg,#00e5ff14 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ff2bd614 0 1px,transparent 1px 34px);--trim:#00e5ff}
 .theme2{--room:radial-gradient(ellipse at 50% 35%,#8a5a2e99,#2a170a88 70%),repeating-linear-gradient(90deg,#5a3618 0 58px,#2c190b 58px 61px,#6a4220 61px 118px,#2c190b 118px 121px);--floor:repeating-linear-gradient(0deg,#0000 0 9px,#0002 9px 10px);--trim:#e2c08a}
 
-#game{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;background:var(--floor),var(--room);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;height:100dvh;display:flex;background:var(--floor),var(--room);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #game input{user-select:text;-webkit-user-select:text}
 #stage{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
 #top{position:relative;z-index:3;flex:none}
@@ -43,12 +44,16 @@ label{display:block;margin:10px 0;font-size:.9rem;color:#b8c5d1}
 #fine::before{content:"";position:absolute;inset:0;background:linear-gradient(#000c,#0000 35% 65%,#000c)}
 #fine::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:var(--trim)}
 #fine.off{opacity:.35;pointer-events:none}
+#fine.watch{opacity:1}
 #felt{flex:1;min-width:0;min-height:0;position:relative}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .plate{position:relative;min-width:0;height:27px;background:linear-gradient(#232b35,#10151c);border:1px solid #ffffff2a;border-radius:14px;padding:0 7px 0 31px;display:flex;gap:5px;align-items:center;line-height:1}
 .plate b{font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:24px;line-height:1.3}
 .plate .pts{color:#ffd97a;font-weight:800;font-size:.8rem;white-space:nowrap}
 .plate .mini{display:flex;gap:1px;align-items:center;font-size:.68rem;color:#b8c5d1;white-space:nowrap;overflow:hidden;flex:none;max-width:70%}
+.tray{grid-column:1/-1;height:20px;display:flex;gap:5px;align-items:center;justify-content:center;white-space:nowrap;font-size:.74rem;color:#ffd97a;overflow:hidden}
+.tray .mini{display:flex;gap:1px;margin-right:4px}
+@media (orientation:portrait){#seats{align-content:start;min-height:84px}}
 .plate.turn{border-color:#ffd34d;box-shadow:0 0 10px 1px #ffd34d99}
 .plate.out{opacity:.45}
 .plate.won{border-color:#ffd34d;box-shadow:0 0 16px 3px #ffd34d}
@@ -69,43 +74,43 @@ label{display:block;margin:10px 0;font-size:.9rem;color:#b8c5d1}
 #banner{position:absolute;inset:2px 6px;z-index:12;display:flex;align-items:center;justify-content:center;text-align:center;background:#0b0e13f5;color:#fff;border:2px solid #ffd34d;border-radius:12px;padding:0 10px;font-size:.88rem;line-height:1.15;font-weight:800;pointer-events:none;overflow:hidden}
 #banner.foul{background:#b51f2a;border-color:#fff}
 
-/* controles */
-#dock{flex:none;background:#0b0e13e8;border-top:1px solid #ffffff22;padding:3px 8px 6px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center}
-#status{grid-column:1/-1;text-align:center;font-size:.8rem;font-weight:600;line-height:18px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* painel da direita: sempre fixo, com tudo à vista */
+#dock{flex:none;width:60px;background:#0b0e13e8;border-left:1px solid #ffffff22;padding:5px;display:flex;flex-direction:column;gap:5px;align-items:stretch;min-height:0}
+#info{display:flex;flex-direction:column;gap:5px;align-items:center;min-height:0;flex:none}
+#status{text-align:center;font-weight:600;font-size:.8rem;line-height:18px;height:20px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #status.urgent{color:#ff8f8f}
-#spin{width:50px;height:50px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d6 60%,#b9b19c);position:relative;border:0;padding:0;justify-self:center}
+#spin{width:46px;height:46px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d6 60%,#b9b19c);position:relative;border:0;padding:0}
 .dot{position:absolute;width:24%;height:24%;border-radius:50%;background:#c0202b;translate:-50% -50%;left:50%;top:50%;pointer-events:none}
-#slot{height:50px;min-width:0;display:flex;gap:6px}
-#power{flex:1;position:relative;border-radius:12px;border:2px solid #ffffff44;background:#1b2530;overflow:hidden;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:.82rem}
-#powerFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#2f9e5a,#e0b52b,#d9232e)}
-#power span{position:relative;text-shadow:0 1px 3px #000;padding:0 6px;pointer-events:none}
-#dock.off #spin,#dock.off #power{opacity:.35;pointer-events:none}
-#hostBar{display:flex;gap:6px;flex:1}
-#hostBar button,#hurry{flex:1;min-width:0;padding:4px 6px;font-size:.85rem;overflow-wrap:anywhere}
-#hurry{background:#d9232e;border-color:#ff8087;font-weight:800}
-#side{display:flex;gap:5px;justify-content:center}
-#side button{width:42px;height:46px;padding:0;font-size:1.15rem}
+#pct{font-weight:900;font-size:1.25rem;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+#slot{flex:1;min-height:90px;display:flex;flex-direction:column;gap:5px}
+#power{flex:1;min-height:0;position:relative;border-radius:12px;border:2px solid #ffffff44;background:#1b2530;overflow:hidden;touch-action:none;cursor:grab}
+#power canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dock.off #spin,#dock.off #power{opacity:.6;pointer-events:none}
+#dock.watch #spin,#dock.watch #power{opacity:1}
+#hostBar{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}
+#hostBar button,#hurry{flex:1;min-height:0;padding:4px 0;font-size:.9rem;writing-mode:vertical-rl;text-orientation:mixed;font-weight:800;overflow:hidden;text-align:center}
+#hurry{flex:0 0 clamp(105px,36%,170px);font-size:.8rem;background:#d9232e;border-color:#ff8087}
+#side{display:grid;grid-template-columns:1fr;gap:4px;flex:none}
+#side button{height:clamp(27px,4.6dvh,40px);padding:0;font-size:1.1rem;min-width:0;line-height:1}
 button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
 #side button.on{background:#c0202b;border-color:#fff}
-#menu{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#menu button{font-size:.88rem;text-align:left;padding:9px 10px}
-#meta{text-align:center;font-size:.78rem;color:#93a3b2;margin-top:8px}
-.panel{position:absolute;z-index:20;right:8px;bottom:86px;width:min(340px,calc(100% - 16px));max-height:calc(100% - 100px);overflow:auto;background:#18212bf5;border:1px solid #ffffff33;border-radius:12px;padding:12px;box-shadow:0 10px 30px #000c}
+#meta{display:none;text-align:center;font-size:.74rem;color:#93a3b2}
+.panel{position:absolute;z-index:20;right:68px;bottom:8px;width:min(340px,calc(100% - 76px));max-height:calc(100% - 16px);overflow:auto;background:#18212bf5;border:1px solid #ffffff33;border-radius:12px;padding:12px;box-shadow:0 10px 30px #000c}
 .panel.top{top:8px;bottom:auto}
 @media (orientation:landscape){
-  #game{flex-direction:row;--dock:clamp(124px,14vw,190px)}
-  #dock{width:var(--dock);border-top:0;border-left:1px solid #ffffff22;padding:6px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
-  #status{white-space:normal;height:58px;font-size:.73rem;line-height:14px;display:flex;align-items:center;justify-content:center}
-  #spin{align-self:center;width:54px;height:54px}
-  #slot{flex:1;min-height:60px;height:auto}
-  #hostBar{flex-direction:column}
-  #hostBar,#hurry{align-self:flex-end;max-height:110px}
-  #hurry{min-height:56px;max-height:80px}
-  #powerFill{right:0;bottom:auto;width:auto;height:0;background:linear-gradient(#2f9e5a,#e0b52b,#d9232e)}
-  #side button{flex:1;width:auto;height:38px}
-  #seats{display:flex;justify-content:center}#seats .plate{flex:1;max-width:280px}
-  .panel{right:calc(var(--dock) + 8px);bottom:8px;max-height:calc(100% - 16px);width:min(340px,60vw)}
+  #game{--dock:clamp(148px,15vw,200px)}
+  #dock{width:var(--dock);flex-direction:row}
+  #slot{order:-1;flex:0 0 46px}
+  #info{flex:1;min-width:0;align-items:stretch;justify-content:space-between}
+  #spin{align-self:center;width:clamp(44px,13dvh,76px);height:clamp(44px,13dvh,76px)}
+  #dock #status{white-space:normal;padding:0;height:auto;flex:1;min-height:40px;font-size:clamp(.68rem,2.1dvh,.95rem);line-height:1.2;display:flex;align-items:center;justify-content:center}
+  #side{grid-template-columns:1fr 1fr}
+  #side button{height:clamp(28px,8dvh,46px)}
+  #seats{display:flex;justify-content:center}#seats .plate{flex:1 1 0;max-width:280px}#seats .tray{flex:none;height:27px}
+  .panel{right:calc(var(--dock) + 8px);width:min(340px,60vw)}
 }
+@media (orientation:landscape) and (min-width:1000px){#slot{flex-basis:64px}}
+@media (orientation:landscape) and (min-height:480px){#meta{display:block}}
 
 /* efeito em tamanho grande */
 #spinBig{position:absolute;inset:0;z-index:11;background:#000a;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;align-content:center}
@@ -146,6 +151,7 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
 #who .t1{background:#6a3a2a}
 #goRow{position:sticky;bottom:-12px;background:#18212b;padding:8px 0}
 #modes button:disabled,#guides button:disabled,#callBox button:disabled{opacity:.75}
+@media (max-height:480px),(max-width:520px){#goRow{gap:5px}#goRow button{padding:7px 9px;font-size:.8rem}}
 #problem{color:#ffb0a0;font-size:.88rem;min-height:1.2em}
 
 #champ{position:absolute;inset:0;z-index:14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at center,#000c,#0006);overflow:hidden}
@@ -223,32 +229,30 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
     </div>
   </div>
   <div id="dock" class="off">
-    <div id="status" role="status"></div>
-    <button id="spin" aria-label="Efeito: escolher onde o taco acerta a branca"><i class="dot"></i></button>
+    <div id="info">
+      <div id="status" role="status"></div>
+      <button id="spin" aria-label="Efeito: escolher onde o taco acerta a branca" title="Efeito na branca"><i class="dot"></i></button>
+      <div id="pct" title="Força da tacada">0%</div>
+    </div>
     <div id="slot">
-      <div id="power"><div id="powerFill"></div><span id="powerText"></span></div>
+      <div id="power" title="Puxe o taco para baixo e solte"><canvas id="powerCv"></canvas></div>
       <button id="hurry" hidden></button>
       <div id="hostBar" hidden><button class="primary" id="again">Revanche</button><button id="change">Trocar jogo</button></div>
     </div>
-    <div id="side">
-      <button data-panel="chatPanel" id="chatBtn" class="net" aria-label="Chat de texto">💬</button>
-      <button id="mic" class="net" hidden></button>
-      <button data-panel="menuPanel" id="menuBtn" aria-label="Menu">☰</button>
-    </div>
-  </div>
-  <div class="panel" id="menuPanel" hidden>
-    <div id="menu">
-      <button data-panel="reactPanel" class="net">😀 Reações</button>
-      <button data-panel="voicePanel" class="net" id="voiceBtn">🎧 Voz</button>
-      <button data-panel="cuePanel" id="cueBtn">🎱 Trocar taco</button>
-      <button data-panel="logPanel">📜 Regras</button>
-      <button data-panel="playersPanel" id="playersBtn">👥 Jogadores</button>
-      <button id="mute"></button>
-      <button id="copy" class="net">🔗 Convite</button>
-      <button id="full">⛶ Tela cheia</button>
-      <button id="stop">🏳️ Encerrar</button>
-    </div>
     <div id="meta"></div>
+    <div id="side">
+      <button data-panel="chatPanel" id="chatBtn" class="net" title="Chat de texto" aria-label="Chat de texto">💬</button>
+      <button data-panel="reactPanel" class="net" title="Reações" aria-label="Reações">😀</button>
+      <button data-panel="voicePanel" class="net" id="voiceBtn" title="Voz da sala" aria-label="Voz da sala">🎧</button>
+      <button id="mic" class="net" hidden></button>
+      <button data-panel="cuePanel" id="cueBtn" title="Trocar taco" aria-label="Trocar taco">🎨</button>
+      <button data-panel="logPanel" title="Regras e histórico" aria-label="Regras e histórico">📜</button>
+      <button data-panel="playersPanel" id="playersBtn" title="Jogadores" aria-label="Jogadores">👥</button>
+      <button id="mute"></button>
+      <button id="copy" class="net" title="Copiar convite" aria-label="Copiar convite">🔗</button>
+      <button id="full" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+      <button id="stop" title="Encerrar partida" aria-label="Encerrar partida">🏳️</button>
+    </div>
   </div>
   <div class="panel" id="cuePanel" hidden><strong id="cueTitle"></strong><div id="cuesGame" class="cues"></div></div>
   <div class="panel top" id="chatPanel" hidden>
@@ -270,11 +274,11 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
 <script>
 /*ENGINE*/
 // Física: só usa + - * / e raiz, então todos os aparelhos calculam exatamente a mesma jogada.
-const W = 1000, H = 500, R = 14, DT = 1 / 480;
+const W = 1000, H = 500, R = 16.5, DT = 1 / 480;
 const SLIDE = 890, ROLL = 105, MAX_SPEED = 3300;
-const POCKETS = [[-8,-8],[500,-15],[1008,-8],[-8,508],[500,515],[1008,508]], POCKET_R = 24;
+const POCKETS = [[-4,-4],[500,-12],[1004,-4],[-4,504],[500,512],[1004,504]], POCKET_R = 22;
 const WALLS = (() => {
-  const s = [], C = 42, M = 32;
+  const s = [], C = 42, M = 30;
   for (const top of [0, 1]) for (const right of [0, 1]) {
     const X = x => right ? W - x : x, Y = y => top ? y : H - y;
     const add = (a,b,c,d) => s.push([X(a),Y(b),X(c),Y(d)]);
@@ -520,6 +524,11 @@ function resolve(g, {first, potted, late, holes}, pk = null){
       }
     }
     const good = fell.filter(n => n !== 8);
+    if (wasBreak && good.length) { // conta o que caiu no estouro, para escolher o grupo
+      const a = good.filter(n => n < 8).length, b = good.length - a, say = (n, s) => n ? `${n} ${s}${n > 1 ? "s" : ""}` : "";
+      const t = `No estouro: ${[say(a, "lisa"), say(b, "listrada")].filter(Boolean).join(" e ")}`;
+      g.notice = g.notice ? `${g.notice} · ${t}` : t; note(g, t);
+    }
     if (!g.groups && !wasBreak && !foul && good.length) {
       const mine = groupOf(good[0]); g.groups = p.team === 0 ? [mine, 1 - mine] : [1 - mine, mine];
       g.notice = `${p.name} fica com as ${mine ? "listradas" : "lisas"}`; note(g, g.notice);
@@ -588,6 +597,7 @@ const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} }
 };
+const VERSION = 4; // muda quando a física ou as regras mudam: todos precisam da mesma
 const PREFIX = "sinuca-amigos-v1-", MAX = 4, TURN_MS = 45000, AWAY_MS = 10000, STRIKE = 150;
 let peer, isHost = false, isLocal = false, G = null, V = null, hostConn = null, room = "", kicked = false;
 const conns = new Map(); // cid -> conexão
@@ -650,7 +660,10 @@ function myName(){
   if (!n) { say("Digite seu nome primeiro."); $("name").focus(); return null; }
   store.set("name", n); return n;
 }
-function enterTable(){ $("home").hidden = true; document.querySelector("main").hidden = true; $("game").hidden = false; document.querySelectorAll(".net").forEach(b => { if (isLocal) b.hidden = true; }); }
+let wake = null; // não deixa a tela do celular apagar durante o jogo
+async function keepAwake(){ try { if (!document.hidden && !$("game").hidden) wake = await navigator.wakeLock?.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", () => { keepAwake(); if (V) { dirty = true; paintClock(); } });
+function enterTable(){ setTimeout(() => { keepAwake(); if (phone && !wide.matches) sayFor("📱 Deite o celular: a mesa fica bem maior", 5000); }); $("home").hidden = true; document.querySelector("main").hidden = true; $("game").hidden = false; document.querySelectorAll(".net").forEach(b => { if (isLocal) b.hidden = true; }); }
 function leaveTable(){ $("game").hidden = true; $("home").hidden = false; document.querySelector("main").hidden = false; V = null; anim = null; pending = null; }
 function uniqueName(name){ let u = name, n = 2; while (G.players.some(p => p.name === u)) u = name + " " + n++; return u; }
 
@@ -684,6 +697,7 @@ function host(saved){
       if (!m || typeof m !== "object" || (cid && conns.get(cid) !== c)) return;
       if (m.t === "join") {
         if (cid || typeof m.cid !== "string") return;
+        if (m.v !== VERSION) { sayFor("Um amigo está com a versão antiga do jogo. Peça para ele recarregar a página.", 8000); return c.send({t:"old"}); }
         const ban = G.banned.find(b => b.cid === m.cid);
         if (ban) { if (!ban.asked) { ban.asked = true; sayFor(`${ban.name} quer voltar. Abra 👥 para autorizar.`, 6000); sync(); } return c.send({t:"banned"}); }
         const name = String(m.name || "").trim().slice(0,16) || "Jogador";
@@ -732,7 +746,7 @@ function updateClocks(){
 setInterval(() => { if (isHost && G?.deadline && Date.now() >= G.deadline) { G.deadline = 0; timeout(G); sync(); } }, 250);
 function viewFor(me){
   const {mode, guide, call, theme, order, phase, balls, turn, turnId, shotId, hand, groups, breaking, winners, matches, log, notice} = G;
-  return {mode, guide, call, theme, order, phase, balls, turn, turnId, shotId, hand, groups, breaking, winners, matches, log: log.slice(0, 20), notice, shot: G.shot,
+  return {version: VERSION, mode, guide, call, theme, order, phase, balls, turn, turnId, shotId, hand, groups, breaking, winners, matches, log: log.slice(0, 20), notice, shot: G.shot,
     me: isLocal ? Math.max(turn, 0) : me, turnLeft: G.deadline ? Math.max(0, G.deadline - Date.now()) : 0, voice: isLocal ? [] : voiceList(),
     players: G.players.map(({name, av, cue, online, playing, out, team, score, wins, own}) => ({name, av, cue, online, playing, out, team, score, wins, own}))};
 }
@@ -768,9 +782,10 @@ function join(){
   peer.on("open", () => {
     const c = hostConn = peer.connect(PREFIX + room, {reliable: true});
     const home = t => { leaveVoice(false); leaveTable(); fail(t); };
-    c.on("open", () => c.send({t:"join", cid: myCid, name, av: myAvatar, cue: myCue}));
+    c.on("open", () => c.send({t:"join", v: VERSION, cid: myCid, name, av: myAvatar, cue: myCue}));
     c.on("data", m => {
       clearTimeout(wait);
+      if (m.t === "old" || (m.t === "state" && m.view.version !== VERSION)) { kicked = true; c.close(); return fail("As versões do jogo são diferentes. Você e o anfitrião precisam recarregar a página."); }
       if (m.t === "same") return fail("Este aparelho já é o anfitrião da mesa.");
       if (m.t === "full") return fail("A mesa está cheia (4 jogadores).");
       if (m.t === "kicked") { kicked = true; return home("Você abriu o jogo em outra aba deste aparelho. Continue por lá."); }
@@ -842,7 +857,7 @@ const REACTION_SOUNDS = [ // mesma ordem de REACTIONS
   () => [0, .45, .9].forEach(t => tone(t, .4, 750, 350, {formant:800, vol:.5, wobble:9}))
 ];
 function play(sound, ...args){ if (ac && !muted && ac.state !== "suspended") sound(...args); }
-function muteLabel(){ $("mute").textContent = muted ? "🔇 Som desligado" : "🔊 Som ligado"; }
+function muteLabel(){ $("mute").textContent = muted ? "🔇" : "🔊"; $("mute").title = muted ? "Som desligado" : "Som ligado"; $("mute").setAttribute("aria-label", $("mute").title); }
 $("mute").onclick = () => { muted = !muted; store.set("mudo", muted ? "1" : "0"); muteLabel(); };
 muteLabel();
 
@@ -944,7 +959,7 @@ paintVoice();
 
 /* ---------- estado que chega e animação da tacada ---------- */
 let anim = null, pending = null, sent = false, turnSeen = "", lastTick = 0;
-let aim = {a:0, p:0, sx:0, sy:0, hx:null, hy:null, pk:null};
+let aim = {a:0, p:0, sx:0, sy:0, hx:null, hy:null, pk:null, f:0};
 function receive(view){
   view.turnEnd = view.turnLeft ? performance.now() + view.turnLeft : 0;
   sent = false;
@@ -980,7 +995,7 @@ function show(view){
   if (key !== turnSeen && V.phase === "play") {
     turnSeen = key;
     const w = V.balls.find(b => b.n === 0), legal = targets(V, V.turn), near = V.balls.filter(b => legal.includes(b.n)).sort((a,b) => Math.hypot(a.x-w.x, a.y-w.y) - Math.hypot(b.x-w.x, b.y-w.y))[0];
-    aim = {a: (V.breaking && V.mode !== "sinuca") || !near ? 0 : Math.atan2(near.y - w.y, near.x - w.x), p:0, sx:0, sy:0, hx:null, hy:null, pk:null};
+    aim = {a: (V.breaking && V.mode !== "sinuca") || !near ? 0 : Math.atan2(near.y - w.y, near.x - w.x), p:0, sx:0, sy:0, hx:null, hy:null, pk:null, f:0};
     $("spinBig").hidden = true; paintAimBox();
     if (canPlay()) { play(SOUNDS.turn); if (!isLocal) buzz([200, 100, 200]); }
   }
@@ -1023,13 +1038,13 @@ function paintTable(){
   c.fillStyle = L.nose;
   const poly = (...p) => { c.beginPath(); p.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath(); c.fill(); };
   c.save(); c.shadowColor = "#0009"; c.shadowBlur = 8 * T.dpr * T.s;
-  for (const f of [y => y, y => H - y]) { poly([42,f(0)],[468,f(0)],[476,f(-22)],[20,f(-22)]); poly([W-42,f(0)],[W-468,f(0)],[W-476,f(-22)],[W-20,f(-22)]); }
+  for (const f of [y => y, y => H - y]) { poly([42,f(0)],[470,f(0)],[478,f(-22)],[20,f(-22)]); poly([W-42,f(0)],[W-470,f(0)],[W-478,f(-22)],[W-20,f(-22)]); }
   for (const f of [x => x, x => W - x]) poly([f(0),42],[f(0),H-42],[f(-22),H-20],[f(-22),20]);
   c.restore();
   c.strokeStyle = L.edge; c.lineWidth = 2.5; c.beginPath(); // fio claro na borda de jogo
-  for (const y of [-1, H+1]) { c.moveTo(42,y); c.lineTo(468,y); c.moveTo(W-468,y); c.lineTo(W-42,y); }
+  for (const y of [-1, H+1]) { c.moveTo(42,y); c.lineTo(470,y); c.moveTo(W-470,y); c.lineTo(W-42,y); }
   for (const x of [-1, W+1]) { c.moveTo(x,42); c.lineTo(x,H-42); } c.stroke();
-  for (const [x,y] of POCKETS) { c.beginPath(); c.arc(x,y,POCKET_R+4,0,7); c.fillStyle = "#000"; c.fill(); c.lineWidth = 3; c.strokeStyle = L.trim; c.stroke(); }
+  for (const [x,y] of POCKETS) { c.beginPath(); c.arc(x,y,POCKET_R+1,0,7); c.fillStyle = "#000"; c.fill(); c.lineWidth = 3; c.strokeStyle = L.trim; c.stroke(); }
   c.fillStyle = L.trim;
   for (const k of [1,2,3,5,6,7]) for (const y of [-32, H+32]) { c.beginPath(); c.arc(W*k/8, y, 3.5, 0, 7); c.fill(); }
   for (const k of [1,2,3]) for (const x of [-32, W+32]) { c.beginPath(); c.arc(x, H*k/4, 3.5, 0, 7); c.fill(); }
@@ -1167,18 +1182,34 @@ function aimed(){ // mostra a mira para os outros
 }
 function relayAim(seat, m){
   if (seat !== G.turn || m.turn !== G.turnId) return;
-  const clean = {t:"aim", turn: m.turn}; for (const k of ["a","p","sx","sy","hx","hy","pk"]) clean[k] = Number.isFinite(m[k]) ? m[k] : k[0] === "h" || k === "pk" ? null : 0;
+  const clean = {t:"aim", turn: m.turn}; for (const k of ["a","p","sx","sy","hx","hy","pk","f"]) clean[k] = Number.isFinite(m[k]) ? m[k] : k[0] === "h" || k === "pk" ? null : 0;
   conns.forEach((c, cid) => { if (c.open && G.players[seat].cid !== cid) c.send(clean); }); showAim(clean);
 }
-function showAim(m){ if (anim || !V || m.turn !== V.turnId || V.turn === V.me) return; const {a,p,sx,sy,hx,hy,pk} = m; aim = {a,p,sx,sy,hx,hy,pk}; dirty = true; paintAimBox(); }
+function showAim(m){ if (anim || !V || m.turn !== V.turnId || V.turn === V.me) return; const {a,p,sx,sy,hx,hy,pk,f} = m; aim = {a,p,sx,sy,hx,hy,pk,f}; dirty = true; paintAimBox(); }
 function paintAimBox(){
   document.querySelectorAll(".dot").forEach(d => { d.style.left = 50 + aim.sx * 34 + "%"; d.style.top = 50 - aim.sy * 34 + "%"; });
   const vert = aim.sy > .15 ? "segue em frente" : aim.sy < -.15 ? "volta depois de bater" : "", hor = aim.sx > .15 ? "efeito à direita" : aim.sx < -.15 ? "efeito à esquerda" : "";
   $("spinText").textContent = [vert, hor].filter(Boolean).join(" + ") || "Sem efeito";
-  const land = matchMedia("(orientation:landscape)").matches, f = $("powerFill").style, v = aim.p * 100 + "%";
-  f.width = land ? "auto" : v; f.height = land ? v : "auto";
-  $("powerText").textContent = aim.p > 0 ? `${Math.round(aim.p * 100)}%` : land ? "Força: puxe e solte ↓" : "Força: puxe e solte →";
+  $("pct").textContent = Math.round(aim.p * 100) + "%"; $("pct").style.color = aim.p > .02 ? `hsl(${120 - aim.p * 120} 80% 62%)` : "#b8c5d1";
+  $("fine").style.setProperty("--y", (aim.f || 0) % 10 + "px");
+  paintPower();
 }
+// a barra de força é o próprio taco do jogador, em pé: puxar para baixo carrega a tacada
+function paintPower(){
+  const c = $("powerCv"), w = c.clientWidth, h = c.clientHeight; if (!w || !h || !V) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); if (c.width !== Math.round(w*dpr) || c.height !== Math.round(h*dpr)) { c.width = Math.round(w*dpr); c.height = Math.round(h*dpr); }
+  const x = c.getContext("2d"), travel = h * .72, top = 10; x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
+  const g = x.createLinearGradient(0, top, 0, top + travel); g.addColorStop(0, "#2f9e5a"); g.addColorStop(.55, "#e0b52b"); g.addColorStop(1, "#d9232e");
+  x.globalAlpha = .22; x.fillStyle = g; x.fillRect(0, top, w, travel); x.globalAlpha = 1; x.fillRect(0, top, w, travel * aim.p);
+  x.fillStyle = "#ffffffb0"; for (let k = 0; k <= 10; k++) { const l = k % 5 ? 5 : 10, y = top + travel*k/10; x.fillRect(0, y - .5, l, 1.5); x.fillRect(w - l, y - .5, l, 1.5); }
+  const p = V.players[V.phase === "play" && V.turn >= 0 ? V.turn : V.me];
+  x.translate(w/2, top + travel * aim.p); x.rotate(-Math.PI/2); x.scale((h - top - 6) / 430, Math.min(2.2, w / 26)); drawCue(x, p?.cue, 0);
+}
+new ResizeObserver(paintPower).observe($("power"));
+// deitado, o aviso da vez fica no painel; em pé, logo abaixo dos nomes
+const wide = matchMedia("(orientation:landscape)");
+function placeStatus(){ wide.matches ? $("info").prepend($("status")) : $("top").append($("status")); wide.matches ? $("info").append($("side"), $("meta")) : $("dock").append($("side"), $("meta")); }
+wide.addEventListener("change", placeStatus); placeStatus();
 function fire(){
   if (!canPlay() || aim.p < .03) { aim.p = 0; aimed(); return; }
   if (needsCall(V, V.turn) && aim.pk === null) { aim.p = 0; aimed(); banner("Antes, toque na caçapa onde vai matar a 8", false); return; }
@@ -1220,16 +1251,16 @@ cv.addEventListener("pointermove", e => {
   aimed();
 });
 function callPocket(k){ aim.pk = k; aimed(); render(); }
+// sem isto, o celular manda um clique extra depois do toque e fecha o que acabou de abrir
+cv.addEventListener("touchend", e => { if (e.cancelable) e.preventDefault(); }, {passive:false});
+cv.addEventListener("contextmenu", e => e.preventDefault());
 const endDrag = e => {
   if (drag && e.type === "pointerup" && canPlay() && (drag.white || (drag.move && !drag.moved))) { drag = null; return openSpin(); }
   if (drag && !drag.move && !drag.white && !drag.direct && !drag.moved && e.type === "pointerup" && canPlay()) { aim.a = drag.a; aimed(); } drag = null; };
 cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
 let pull = null;
 $("power").addEventListener("pointerdown", e => { if (!canPlay()) return; $("power").setPointerCapture(e.pointerId); pull = {x: e.clientX, y: e.clientY}; aim.p = 0; aimed(); });
-$("power").addEventListener("pointermove", e => {
-  if (!pull) return; const land = matchMedia("(orientation:landscape)").matches, b = $("power").getBoundingClientRect();
-  aim.p = Math.max(0, Math.min(1, land ? (e.clientY - pull.y) / Math.max(110, b.height * .8) : (e.clientX - pull.x) / (b.width * .8))); aimed();
-});
+$("power").addEventListener("pointermove", e => { if (!pull) return; aim.p = Math.max(0, Math.min(1, (e.clientY - pull.y) / ($("power").clientHeight * .72))); aimed(); });
 $("power").addEventListener("pointerup", () => { if (pull) { pull = null; fire(); } });
 $("power").addEventListener("pointercancel", () => { pull = null; aim.p = 0; aimed(); });
 const openSpin = () => { if (canPlay()) { closePanels(); $("spinBig").hidden = false; } };
@@ -1241,10 +1272,10 @@ $("ballBig").addEventListener("pointermove", e => { if (spinning && canPlay()) s
 $("ballBig").addEventListener("lostpointercapture", () => spinning = false);
 $("spinCenter").onclick = () => { if (canPlay()) { aim.sx = aim.sy = 0; aimed(); } };
 $("spinOk").onclick = () => $("spinBig").hidden = true;
-$("spinBig").addEventListener("click", e => { if (e.target === $("spinBig")) $("spinBig").hidden = true; });
-// barra de ajuste fino: a altura toda da barra gira só alguns graus
-let fine = null, fineY = 0;
-const turnFine = d => { if (!canPlay()) return; fineY += d; $("fine").style.setProperty("--y", fineY % 10 + "px"); aim.a += d * .0005; aimed(); };
+$("spinBig").addEventListener("pointerdown", e => { if (e.target === $("spinBig")) $("spinBig").hidden = true; });
+// barra de ajuste fino: a altura toda da barra gira cerca de 2 a 4 graus
+let fine = null;
+const turnFine = d => { if (!canPlay()) return; aim.f += d; aim.a += d * .00012; aimed(); };
 $("fine").addEventListener("pointerdown", e => { if (!canPlay()) return; $("fine").setPointerCapture(e.pointerId); fine = e.clientY; });
 $("fine").addEventListener("pointermove", e => { if (fine !== null) { turnFine(e.clientY - fine); fine = e.clientY; } });
 $("fine").addEventListener("lostpointercapture", () => fine = null);
@@ -1267,7 +1298,7 @@ function goal(p){
   if (V.mode === "sinuca" || V.mode === "nove") return `bola da vez: ${targets(V, V.turn)[0]}`;
   if (V.mode === "mata") return "derrube as dos outros";
   if (V.mode === "treino") return `faltam ${V.balls.length - 1}`;
-  if (!V.groups) return V.breaking ? "saída" : "mesa aberta, menos a 8";
+  if (!V.groups) return V.breaking ? "saída" : "escolha lisas ou listradas";
   return targets(V, V.turn)[0] === 8 && targets(V, V.turn).length === 1 ? (needsCall(V, V.turn) && aim.pk === null && canPlay() ? "👆 toque na caçapa da 8" : "valendo a 8!") : V.groups[p.team] ? "listradas" : "lisas";
 }
 let statusText = "";
@@ -1296,25 +1327,32 @@ function render(){
     if (b) { const tag = el("div", "bubble", b.text); if (!b.text) tag.append(el("span", "", REACTIONS[b.r][0]), el("small", "", REACTIONS[b.r][1])); tag.style.animationDelay = (b.until - 3000 - Date.now()) / 1000 + "s"; d.append(tag); }
     return d;
   }));
+  const down = playing && !V.breaking && ((V.mode === "oito" && !V.groups) || V.mode === "nove" || V.mode === "sinuca") ? Array.from({length:{oito:15, nove:9, sinuca:7}[V.mode]}, (_, k) => k + 1).filter(n => !on.has(n)) : [];
+  if (down.length) {
+    const t = el("div", "tray"), pile = l => { const s = el("span", "mini"); s.append(...l.map(n => mini(n))); return s; }, a = down.filter(n => n < 8), b = down.filter(n => n > 8);
+    if (V.mode === "oito") t.append(el("b", "", `Lisas ${a.length}`), pile(a), el("b", "", `Listradas ${b.length}`), pile(b)); else t.append(el("b", "", "Caíram"), pile(down));
+    $("seats").append(t);
+  }
   const mine = canPlay();
   statusText = anim || !playing ? (V.phase === "end" ? V.log.find(t => /^🏆|^🎯/.test(t)) || "" : "") : (V.turn === V.me && !isLocal ? "Sua vez" : "Vez de " + cur.name) + " · " + goal(cur) + (mine && V.hand ? " · ✋ mova a branca" : "");
-  $("dock").classList.toggle("off", !mine); $("fine").classList.toggle("off", !mine); if (!mine) $("spinBig").hidden = true;
+  const watching = playing && !mine && !anim && !sent; // quem espera acompanha os ajustes ao vivo
+  for (const x of ["dock","fine"]) { $(x).classList.toggle("off", !mine); $(x).classList.toggle("watch", watching); } if (!mine) $("spinBig").hidden = true;
   $("hurry").hidden = isLocal || !playing || V.turn === V.me || !V.turnEnd;
   if (!$("hurry").hidden) $("hurry").textContent = `⏰ JOGA LOGO, ${cur.name.toUpperCase()}!`;
   $("hostBar").hidden = !isHost || V.phase !== "end"; $("again").disabled = isHost && !!startProblem(G);
-  $("power").hidden = !$("hurry").hidden || !$("hostBar").hidden;
+  $("power").hidden = !$("hostBar").hidden;
   if ($("cuePanel").dataset.key !== `${V.me}-${me.cue}-${me.name}`) { $("cuePanel").dataset.key = `${V.me}-${me.cue}-${me.name}`; $("cueTitle").textContent = isLocal ? `Taco de ${me.name}` : "Seu taco"; cueList($("cuesGame"), validCue(me.cue), setCue); }
-  $("stop").hidden = !isHost || !playing;
-  $("meta").textContent = isLocal ? MODES[V.mode].name : `Mesa ${room} · ${V.players.length}/${MAX} · ${MODES[V.mode].name}`;
+  $("stop").hidden = !isHost; $("stop").disabled = !playing;
+  $("meta").textContent = isLocal ? MODES[V.mode].name : `Mesa ${room}`;
   $("playersBtn").hidden = !isHost || isLocal;
-  paintLobby(); paintClock();
+  paintLobby(); paintClock(); paintPower();
   $("log").replaceChildren(...V.log.map(t => el("div", "", t)));
   if (isHost && !isLocal) {
     const entry = (text, label, cls, run) => { const r = el("div", "row"), b = el("button", cls, label); b.onclick = run; r.append(el("span", "", text), b); return r; };
     const rows = [...G.players.map((p,i) => ({p,i})).slice(1).filter(x => !x.p.kicked).map(({p,i}) => entry(p.name + (p.online ? "" : " (desconectado)"), "Expulsar", "danger", () => expel(i))),
       ...G.banned.map(b => entry(`${b.name} · removido${b.asked ? " · quer voltar" : ""}`, "Permitir voltar", "primary", () => { G.banned = G.banned.filter(x => x !== b); sayFor(`Autorizado. Peça a ${b.name} para tocar em Entrar.`, 6000); sync(); }))];
     $("playerList").replaceChildren(...(rows.length ? rows : [el("div", "muted", "Ninguém entrou ainda.")]));
-    for (const b of ["playersBtn","menuBtn"]) $(b).classList.toggle("alert", G.banned.some(b => b.asked));
+    for (const b of ["playersBtn"]) $(b).classList.toggle("alert", G.banned.some(b => b.asked));
   }
 }
 function setCue(i){
@@ -1338,7 +1376,7 @@ function paintLobby(){
   const problem = isHost ? startProblem(G) : ""; $("problem").textContent = problem;
   $("start").hidden = $("mix").hidden = !isHost; $("start").disabled = !!problem; $("mix").disabled = n < 2;
   $("start").textContent = solo ? (isLocal ? "Começar treino" : "Treinar enquanto espera") : "Começar partida";
-  $("invite").hidden = isLocal;
+  $("invite").hidden = isLocal; $("invite").textContent = `🔗 Copiar convite (${room})`;
 }
 function paintClock(){
   if (!V) return; let text = statusText, urgent = false;
@@ -1379,7 +1417,7 @@ document.querySelectorAll("[data-panel]").forEach(b => b.onclick = () => {
 });
 $("rules").append(...Object.values(MODES).flatMap(m => [el("b", "", `${m.icon} ${m.name}`), el("p", "", m.rule)]));
 $("full").hidden = !document.documentElement.requestFullscreen; // iPhone não permite
-$("full").onclick = async () => { if (document.fullscreenElement) return document.exitFullscreen(); try { await document.documentElement.requestFullscreen(); } catch {} };
+$("full").onclick = async () => { if (document.fullscreenElement) return document.exitFullscreen(); try { await document.documentElement.requestFullscreen(); if (phone) await screen.orientation.lock("landscape"); } catch {} };
 const go = () => { if (startMatch(G)) sync(); };
 $("start").onclick = $("again").onclick = go;
 $("change").onclick = () => { G.phase = "lobby"; G.turnId++; sync(); };
